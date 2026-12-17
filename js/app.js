@@ -9,10 +9,9 @@
 
   const PHONE_E164 = "381603808175";
 
-  // Kada objaviš Google Apps Script iz scripts/google-apps-script.gs kao Web App,
-  // nalepi ovde njegov URL (npr. "https://script.google.com/macros/s/AKfycb.../exec").
-  // NIKAD ne upisuj tajni API_TOKEN ovde — sajt samo šalje (POST), nikad ne čita upite!
-  const WEB_INQUIRY_ENDPOINT = "";
+  // Google Apps Script Web App URL (javni endpoint koji samo prima nove upite preko POST-a;
+  // tajni API_TOKEN za čitanje upita nalazi se isključivo u BanketLux Android aplikaciji).
+  const WEB_INQUIRY_ENDPOINT = "https://script.google.com/macros/s/AKfycbxDr-4exSlQ_9YMVvO6bMuNH-VNr3Tf2T1wA_gl2CXQM4QV1I0O3db-_I2WUXvGYx9M3Q/exec";
 
   /* ------------------------------------------------------------------------
      Pomoćne funkcije
