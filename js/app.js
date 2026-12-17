@@ -9,6 +9,11 @@
 
   const PHONE_E164 = "381603808175";
 
+  // Kada objaviš Google Apps Script iz scripts/google-apps-script.gs kao Web App,
+  // nalepi ovde njegov URL (npr. "https://script.google.com/macros/s/AKfycb.../exec").
+  // NIKAD ne upisuj tajni API_TOKEN ovde — sajt samo šalje (POST), nikad ne čita upite!
+  const WEB_INQUIRY_ENDPOINT = "";
+
   /* ------------------------------------------------------------------------
      Pomoćne funkcije
      ------------------------------------------------------------------------ */
@@ -353,8 +358,12 @@
   const dateInput = document.getElementById("datumDogadjaja");
   const locationInput = document.getElementById("lokacija");
   const noteInput = document.getElementById("napomena");
+  const honeypotInput = document.getElementById("website");
+  const submitInquiryBtn = document.getElementById("submitInquiryBtn");
   const errIme = document.getElementById("errIme");
   const errTelefon = document.getElementById("errTelefon");
+  const resultBadge = document.getElementById("resultBadge");
+  const resultStatus = document.getElementById("resultStatus");
   const messagePreview = document.getElementById("messagePreview");
   const whatsappBtn = document.getElementById("whatsappBtn");
   const viberBtn = document.getElementById("viberBtn");
@@ -446,9 +455,80 @@
       if (viberBtn) viberBtn.href = "viber://forward?text=" + encoded;
       if (copyBtnLabel) copyBtnLabel.textContent = "Kopiraj poruku";
 
-      if (inquiryResult) {
-        inquiryResult.hidden = false;
-        inquiryResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const showResultBox = function (badgeText, isSuccess, statusMessage) {
+        if (resultBadge) {
+          resultBadge.textContent = badgeText;
+          resultBadge.classList.toggle("result-badge-success", Boolean(isSuccess));
+        }
+        if (resultStatus) {
+          if (statusMessage) {
+            resultStatus.textContent = statusMessage;
+            resultStatus.hidden = false;
+          } else {
+            resultStatus.hidden = true;
+          }
+        }
+        if (inquiryResult) {
+          inquiryResult.hidden = false;
+          inquiryResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      };
+
+      const endpoint = WEB_INQUIRY_ENDPOINT.trim();
+      if (endpoint.startsWith("https://")) {
+        if (submitInquiryBtn) {
+          submitInquiryBtn.disabled = true;
+          submitInquiryBtn.textContent = "Slanje upita...";
+        }
+
+        // Content-Type: text/plain izbegava CORS preflight koji Google Apps Script ne podržava.
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            name: ime,
+            phone: tel,
+            eventDate: datum,
+            location: lokacija,
+            equipment: oprema,
+            notes: napomena,
+            website: honeypotInput ? honeypotInput.value : ""
+          })
+        })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+            return resp.json();
+          })
+          .then(function (data) {
+            if (!data || data.ok !== true) {
+              throw new Error((data && data.error) || "Greška pri slanju.");
+            }
+            showResultBox(
+              "Upit je uspešno poslat",
+              true,
+              "Vaš upit je zabeležen u našem sistemu i javićemo vam se u najkraćem roku. Ako želite, poruku možete poslati i direktno na WhatsApp ili Viber:"
+            );
+            showToast("Upit je uspešno poslat!");
+          })
+          .catch(function () {
+            showResultBox(
+              "Pošaljite putem poruke",
+              false,
+              "Trenutno nije uspelo direktno slanje — pošaljite gotovu poruku jednim klikom na WhatsApp, Viber ili je kopirajte:"
+            );
+          })
+          .finally(function () {
+            if (submitInquiryBtn) {
+              submitInquiryBtn.disabled = false;
+              submitInquiryBtn.textContent = "Pošalji upit";
+            }
+          });
+      } else {
+        showResultBox(
+          "Poruka je spremna",
+          false,
+          "Izaberite način slanja poruke (WhatsApp, Viber ili kopiranje):"
+        );
       }
     });
   }

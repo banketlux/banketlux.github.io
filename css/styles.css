@@ -1432,6 +1432,28 @@ ol {
   text-decoration: underline;
 }
 
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.result-badge-success {
+  background: #1f7a4c;
+  color: #ffffff;
+}
+
+.result-status {
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
 .result-preview {
   margin: 0 0 16px;
   padding: 14px 16px;

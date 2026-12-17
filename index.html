@@ -838,7 +838,13 @@
             <form id="inquiryForm" class="inquiry-form" novalidate>
               <div class="form-header">
                 <h3 class="form-title">Pošaljite brz upit</h3>
-                <p class="form-hint">Popunite podatke ispod i jednim klikom pošaljite poruku na WhatsApp, Viber ili je kopirajte.</p>
+                <p class="form-hint" id="formHint">Popunite podatke ispod i pošaljite upit direktno našem timu ili putem WhatsApp / Viber poruke.</p>
+              </div>
+
+              <!-- Skriveno polje za zaštitu od spam botova -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
               </div>
 
               <div class="form-row">
@@ -928,17 +934,18 @@
                 ></textarea>
               </div>
 
-              <button type="submit" class="btn btn-gold btn-lg btn-full">
-                Pripremi poruku za upit
+              <button type="submit" id="submitInquiryBtn" class="btn btn-gold btn-lg btn-full">
+                Pošalji upit
               </button>
             </form>
 
-            <!-- Rezultat forme: gotova poruka za WhatsApp / Viber / Kopiranje -->
+            <!-- Rezultat forme: potvrda slanja + opcije za WhatsApp / Viber / Kopiranje -->
             <div class="inquiry-result" id="inquiryResult" hidden aria-live="polite">
               <div class="result-header">
-                <span class="result-badge">Poruka je spremna</span>
+                <span class="result-badge" id="resultBadge">Poruka je spremna</span>
                 <button type="button" class="result-edit-btn" id="editInquiryBtn">Izmeni podatke</button>
               </div>
+              <p class="result-status" id="resultStatus" hidden></p>
               <pre class="result-preview" id="messagePreview"></pre>
               <div class="result-actions">
                 <a href="#" id="whatsappBtn" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
